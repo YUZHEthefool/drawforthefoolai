@@ -1,0 +1,1967 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>thefoolapi 生图 · 图像生成工作室</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+          mono: ['"JetBrains Mono"', '"SF Mono"', 'ui-monospace', 'Menlo', 'Consolas', 'monospace'],
+        },
+        colors: {
+          ink: {
+            900: '#0b0b0c',
+            850: '#111114',
+            800: '#16161a',
+            750: '#1c1c21',
+            700: '#22222a',
+            650: '#2a2a33',
+            600: '#34343f',
+            500: '#5a5a68',
+            400: '#8a8a96',
+            300: '#b4b4bd',
+            200: '#d6d6dd',
+          },
+          accent: {
+            50:  '#fff7ed',
+            300: '#fdba74',
+            400: '#fb923c',
+            500: '#f97316',
+            600: '#ea580c',
+            700: '#c2410c',
+          },
+        },
+        animation: {
+          'fade-in': 'fadeIn 0.25s ease-out forwards',
+          'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        },
+        keyframes: {
+          fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+          slideUp: { '0%': { opacity: '0', transform: 'translateY(8px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        },
+      }
+    }
+  }
+</script>
+<style>
+  /* --------- THEME TOKENS --------- */
+  :root, [data-theme="dark"] {
+    --bg:        #0b0b0c;
+    --bg-soft:   #111114;   /* sidebar, top/bottom */
+    --bg-card:   #16161a;   /* cards, inputs, menu */
+    --bg-hover:  #1c1c21;
+    --bg-strong: #22222a;
+    --line:      #2a2a33;
+    --line-2:    #34343f;
+    --t-1:       #ffffff;
+    --t-2:       #d6d6dd;
+    --t-3:       #b4b4bd;
+    --t-4:       #8a8a96;
+    --t-5:       #5a5a68;
+    --shadow-card: 0 0 0 1px rgba(255,255,255,.02);
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    --bg:        #f6f7fb;
+    --bg-soft:   #ffffff;
+    --bg-card:   #ffffff;
+    --bg-hover:  #f1f5f9;
+    --bg-strong: #e2e8f0;
+    --line:      #e2e8f0;
+    --line-2:    #cbd5e1;
+    --t-1:       #0f172a;
+    --t-2:       #334155;
+    --t-3:       #475569;
+    --t-4:       #64748b;
+    --t-5:       #94a3b8;
+    --shadow-card: 0 1px 2px rgba(15,23,42,.04), 0 0 0 1px rgba(15,23,42,.04);
+    color-scheme: light;
+  }
+
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--t-2);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* --------- TAILWIND UTILITY OVERRIDES (theme-aware) --------- */
+  /* Backgrounds */
+  .bg-ink-900 { background-color: var(--bg) !important; }
+  .bg-ink-850 { background-color: var(--bg-soft) !important; }
+  .bg-ink-850\/60 { background-color: color-mix(in oklab, var(--bg-soft) 75%, transparent) !important; }
+  .bg-ink-850\/40 { background-color: color-mix(in oklab, var(--bg-soft) 60%, transparent) !important; }
+  .bg-ink-800 { background-color: var(--bg-card) !important; }
+  .bg-ink-800\/90 { background-color: color-mix(in oklab, var(--bg-card) 92%, transparent) !important; }
+  .bg-ink-750 { background-color: var(--bg-hover) !important; }
+  .bg-ink-700 { background-color: var(--bg-strong) !important; }
+  .bg-ink-900\/95 { background-color: color-mix(in oklab, var(--bg) 92%, transparent) !important; }
+  /* Text */
+  .text-white   { color: var(--t-1) !important; }
+  .text-ink-100 { color: var(--t-1) !important; }
+  .text-ink-200 { color: var(--t-2) !important; }
+  .text-ink-300 { color: var(--t-3) !important; }
+  .text-ink-400 { color: var(--t-4) !important; }
+  .text-ink-500 { color: var(--t-5) !important; }
+  .text-ink-600 { color: var(--t-5) !important; }
+  /* Borders */
+  .border-ink-700 { border-color: var(--line) !important; }
+  .border-ink-650 { border-color: var(--line-2) !important; }
+  .border-ink-600 { border-color: var(--line-2) !important; }
+  /* Hovers */
+  .hover\:bg-ink-750:hover { background-color: var(--bg-hover) !important; }
+  .hover\:border-ink-650:hover { border-color: var(--line-2) !important; }
+  .hover\:text-ink-200:hover { color: var(--t-2) !important; }
+  .hover\:text-ink-100:hover { color: var(--t-1) !important; }
+  .hover\:text-ink-300:hover { color: var(--t-3) !important; }
+
+  /* Subtle grid backdrop */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(60% 40% at 80% 0%, rgba(249,115,22,0.08), transparent 60%),
+      radial-gradient(50% 35% at 0% 100%, rgba(249,115,22,0.05), transparent 60%);
+  }
+  [data-theme="light"] .bg-grid {
+    background-image:
+      radial-gradient(60% 40% at 80% 0%, rgba(249,115,22,0.10), transparent 60%),
+      radial-gradient(50% 35% at 0% 100%, rgba(99,102,241,0.06), transparent 60%);
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--line-2); }
+
+  /* Avatar logo (banana monkey) */
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background:
+      radial-gradient(circle at 30% 30%, #fde68a, #f59e0b 60%, #b45309);
+    box-shadow: 0 6px 18px rgba(249,115,22,.25), inset 0 0 0 1px rgba(255,255,255,.15);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 22px;
+  }
+  .logo-sm { width:28px; height:28px; border-radius:8px; font-size:15px; }
+
+  /* Inputs */
+  .field {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--t-1);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .field::placeholder { color: var(--t-5); }
+  .field:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 4px rgba(249,115,22,.15);
+  }
+  .field-mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace; letter-spacing: .02em; }
+
+  /* Primary button */
+  .btn-primary {
+    background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+    color: #1a0e02;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    box-shadow: 0 4px 14px rgba(249,115,22,.30), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .12s, box-shadow .15s, filter .15s;
+  }
+  .btn-primary:hover { filter: brightness(1.04); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-ghost {
+    background: var(--bg-hover); color: var(--t-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 500;
+    transition: background .15s, border-color .15s;
+  }
+  .btn-ghost:hover { background: var(--bg-strong); border-color: var(--line-2); }
+  .btn-icon {
+    width: 32px; height: 32px; display:inline-flex; align-items:center; justify-content:center;
+    border-radius: 8px; color: var(--t-4); transition: background .15s, color .15s;
+  }
+  .btn-icon:hover { background: var(--bg-hover); color: var(--t-2); }
+
+  /* Chip selector at bottom of prompt */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--t-3);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+    user-select: none;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .chip:hover { background: var(--bg-hover); border-color: var(--line-2); color: var(--t-1); }
+  .chip.is-active {
+    background: rgba(249,115,22,.12);
+    border-color: rgba(249,115,22,.5);
+    color: #f97316;
+  }
+  .chip svg { width: 12px; height: 12px; opacity: .7; }
+
+  /* Conversation list item */
+  .conv {
+    padding: 9px 12px; border-radius: 10px;
+    cursor: pointer; transition: background .12s;
+    color: var(--t-3);
+  }
+  .conv:hover { background: var(--bg-hover); color: var(--t-1); }
+  .conv.active { background: color-mix(in oklab, #f97316 12%, transparent); color: #f97316; }
+  .conv.active::before {
+    content: ""; display: inline-block; width: 3px; height: 14px;
+    background: #f97316; border-radius: 3px; margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* Message bubbles */
+  .bubble-user {
+    background: var(--bg-hover);
+    border: 1px solid var(--line);
+    color: var(--t-1);
+    border-radius: 14px 14px 4px 14px;
+    padding: 10px 14px;
+    max-width: 80%;
+  }
+  .bubble-bot {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    color: var(--t-2);
+    border-radius: 14px 14px 14px 4px;
+    padding: 12px;
+    max-width: 80%;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Checkerboard for transparent png */
+  .checker {
+    background-image:
+      linear-gradient(45deg, var(--bg-hover) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--bg-hover) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--bg-hover) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--bg-hover) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    background-color: var(--bg);
+  }
+
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+
+  /* Dropdown menu */
+  .menu {
+    position: absolute; bottom: calc(100% + 6px); left: 0;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 4px; min-width: 180px;
+    max-height: 240px; overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    z-index: 30;
+    display: none;
+  }
+  .menu.open { display: block; }
+  .menu-item {
+    padding: 7px 10px; border-radius: 6px; font-size: 12px; color: var(--t-2);
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .menu-item:hover { background: var(--bg-hover); }
+  .menu-item.active { color: #f97316; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-card); border: 1px solid var(--line-2);
+    color: var(--t-1); padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    z-index: 60; opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+  .toast.err { border-color: #b91c1c; color: #b91c1c; }
+  .toast.ok { border-color: #15803d; color: #15803d; }
+  [data-theme="dark"] .toast.err { border-color: #7f1d1d; color: #fecaca; }
+  [data-theme="dark"] .toast.ok { border-color: #166534; color: #bbf7d0; }
+
+  /* Use 100dvh on browsers that support it (mobile address bar safe) */
+  .h-screen-dvh { height: 100vh; height: 100dvh; }
+
+  /* Chip row wraps cleanly on small screens */
+  .chip-row { flex-wrap: wrap; }
+
+  /* Safe-area for iOS notch */
+  .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+  /* Sidebar: drawer on mobile, static on >=md */
+  #sidebar {
+    transition: transform .25s ease;
+  }
+  @media (max-width: 767px) {
+    #sidebar {
+      position: fixed; top: 0; bottom: 0; left: 0;
+      width: 78%; max-width: 300px;
+      z-index: 45;
+      transform: translateX(-100%);
+      box-shadow: 0 0 30px rgba(0,0,0,.5);
+    }
+    #sidebar.open { transform: translateX(0); }
+  }
+  #sidebar-backdrop {
+    position: fixed; inset: 0; z-index: 44;
+    background: rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  #sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  /* Bubble responsive widths */
+  @media (max-width: 640px) {
+    .bubble-user, .bubble-bot { max-width: 92%; }
+  }
+
+  /* Avoid iOS auto-zoom on input focus by keeping >=16px font on mobile */
+  @media (max-width: 640px) {
+    .field, #prompt { font-size: 16px; }
+  }
+</style>
+</head>
+<body class="font-sans antialiased">
+
+<div class="bg-grid"></div>
+
+<!-- ============== LOGIN OVERLAY ============== -->
+<div id="login-overlay" class="fixed inset-0 z-40 flex items-center justify-center px-4">
+  <div class="absolute inset-0 bg-ink-900/95 backdrop-blur-sm"></div>
+  <div class="relative w-full max-w-md bg-ink-800/90 border border-ink-700 rounded-2xl p-7 shadow-2xl animate-slide-up">
+    <div class="flex flex-col items-center text-center mb-5">
+      <div class="logo mb-3">🎨</div>
+      <h1 class="text-lg font-semibold text-white">thefoolapi 生图</h1>
+      <p class="text-xs text-ink-400 mt-1">Gemini 3 Pro · GPT Image · Doubao · 图像生成工作室</p>
+      <p class="text-[11px] text-ink-500 mt-2 leading-relaxed px-2">
+        默认由 <span class="text-accent-400 font-medium">thefoolapi</span> 提供 API 服务，也可改成你自己的兼容地址
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-ink-400 mb-1.5">API URL</label>
+        <input id="login-baseurl" type="text" class="field field-mono" value="https://newapi.thefool.chat" placeholder="https://...">
+        <p class="text-[10px] text-ink-500 mt-1.5">只填接口前缀即可，例如 <span class="text-ink-400">https://newapi.thefool.chat</span></p>
+      </div>
+      <div>
+        <label class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400 mb-1.5">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          API Key
+        </label>
+        <input id="login-key" type="password" class="field field-mono" placeholder="sk-... 或 Gemini API Key">
+      </div>
+
+      <details class="border-t border-ink-700 pt-3 mt-1 group">
+        <summary class="cursor-pointer text-[11px] text-ink-400 hover:text-ink-200 flex items-center gap-1.5 select-none">
+          <svg class="w-3 h-3 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          高级：协议 / 对话 Key
+        </summary>
+        <div class="mt-2.5 space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1.5">Endpoint Protocol</label>
+            <select id="login-protocol" class="field field-mono">
+              <option value="auto">自动识别 (推荐)</option>
+              <option value="openai">OpenAI 兼容 (/v1)</option>
+              <option value="gemini">Google Gemini (/v1beta)</option>
+            </select>
+            <p class="text-[10px] text-ink-500 mt-1.5">自动模式下：模型名以 <span class="font-mono">gemini-</span> 开头时自动走 <span class="font-mono">/v1beta</span></p>
+          </div>
+          <div class="border-t border-ink-700 pt-3">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1.5">Chat API Key（可选）</label>
+            <input id="login-chat-key" type="password" class="field field-mono" placeholder="留空则不可用 · 用于提示词优化与对话">
+            <p class="text-[10px] text-ink-500 mt-1.5">配置后即可点击「优化」按钮自动改写 Prompt，也可切换到「对话」模式做普通聊天</p>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1.5">Chat 模型</label>
+            <input id="login-chat-model" type="text" class="field field-mono" placeholder="gpt-4o-mini" value="gpt-4o-mini">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1.5">Chat Base URL（留空复用主地址）</label>
+            <input id="login-chat-baseurl" type="text" class="field field-mono" placeholder="留空则与图像接口共用">
+          </div>
+        </div>
+      </details>
+
+      <div class="flex items-center gap-3 pt-1">
+        <button id="login-cancel" class="btn-ghost flex-1">取消</button>
+        <button id="login-save" class="btn-primary flex-1">保存并开始</button>
+      </div>
+      <p class="text-center text-[11px] text-ink-500">
+        还没有 Key？<a href="https://newapi.thefool.chat" target="_blank" class="text-accent-400 hover:text-accent-300 font-medium">前往获取令牌</a>
+      </p>
+      <p class="text-center text-[10px] text-ink-600">Key 与 URL 仅存储在浏览器本地，不会上传至任何服务器</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============== MAIN APP ============== -->
+<div id="main-app" class="hidden h-screen-dvh flex relative z-10">
+
+  <!-- Mobile backdrop -->
+  <div id="sidebar-backdrop"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="w-64 shrink-0 border-r border-ink-700 bg-ink-850 md:bg-ink-850/60 flex flex-col">
+    <div class="px-4 py-4 border-b border-ink-700 flex items-center gap-3">
+      <div class="logo logo-sm">🎨</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-semibold text-white truncate">thefoolapi 生图</div>
+        <div class="text-[10px] text-ink-500">由 thefoolapi 提供算力</div>
+      </div>
+      <button id="open-settings" class="btn-icon" title="接口设置">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </button>
+    </div>
+
+    <div class="px-3 py-3">
+      <button id="new-conv" class="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-ink-800 hover:bg-ink-750 border border-ink-700 hover:border-ink-650 text-sm text-ink-200 transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        新建对话
+      </button>
+    </div>
+
+    <div class="px-4 py-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-ink-500">
+      <span>对话 · <span id="conv-count">0</span> 个</span>
+      <button id="clear-all-convs" class="btn-icon" title="清空全部">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </div>
+
+    <div id="conv-list" class="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5 text-sm">
+      <!-- list rendered by JS -->
+    </div>
+
+    <div class="px-4 py-3 border-t border-ink-700 text-[10px] text-ink-500 leading-relaxed">
+      <span class="text-ink-400">提示</span>：所有数据仅保存在本浏览器，清除浏览器数据将一并丢失。
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Top bar -->
+    <header class="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-ink-700 bg-ink-850/40 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button id="toggle-sidebar" class="btn-icon md:hidden -ml-1" title="菜单">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="text-sm font-semibold text-white truncate" id="header-title">Gemini 3 Pro Image</div>
+        <button id="mode-toggle" class="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-accent-500/15 text-accent-400 border border-accent-500/30 hover:bg-accent-500/25 transition-colors" title="切换 生图 / 对话 模式">
+          <span id="mode-label">创建图</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="btn-icon" id="theme-toggle" title="主题">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button class="btn-icon" id="open-history" title="历史">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </button>
+        <button class="btn-icon" id="clear-current" title="清空当前对话">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+        <button class="btn-icon" id="open-settings-2" title="设置">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat area -->
+    <div id="chat" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+      <!-- empty state -->
+      <div id="empty-state" class="h-full w-full flex flex-col items-center justify-center text-center text-ink-500">
+        <div class="logo mb-4">🎨</div>
+        <p class="text-sm text-ink-300 font-medium">在下方输入 Prompt 开始创作</p>
+        <p class="text-[12px] text-ink-500 mt-1">支持 Gemini 3 Pro · GPT Image · Doubao Seedream · 图生图</p>
+      </div>
+    </div>
+
+    <!-- Footer / prompt -->
+    <footer class="border-t border-ink-700 bg-ink-850/40 px-3 sm:px-4 pt-3 safe-bottom shrink-0">
+      <!-- Selectors row -->
+      <div class="chip-row flex items-center gap-2 mb-2 max-w-4xl mx-auto pb-1">
+        <div class="relative" id="chip-model-wrap">
+          <button class="chip" data-menu="model">
+            <span id="chip-model">GPT Image 2</span>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="menu" id="menu-model"></div>
+        </div>
+        <div class="relative" id="chip-style-wrap">
+          <button class="chip" data-menu="style">
+            <span id="chip-style">无风格</span>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="menu" id="menu-style"></div>
+        </div>
+        <div class="relative" id="chip-ratio-wrap">
+          <button class="chip" data-menu="ratio">
+            <span id="chip-ratio">1:1</span>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="menu" id="menu-ratio"></div>
+        </div>
+        <div class="relative" id="chip-quality-wrap">
+          <button class="chip" data-menu="quality">
+            <span id="chip-quality">2K</span>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="menu" id="menu-quality"></div>
+        </div>
+
+        <button id="optimize-btn" class="chip" title="用 Chat 模型优化提示词">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          优化
+        </button>
+
+        <button id="upload-btn" class="chip" title="上传参考图（图生图）">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"/></svg>
+        </button>
+        <input type="file" id="file-input" accept="image/*" multiple class="hidden">
+
+        <span id="ref-count" class="text-[11px] text-ink-500 hidden"></span>
+      </div>
+
+      <!-- Reference image strip -->
+      <div id="ref-strip" class="hidden flex flex-wrap gap-2 mb-2 max-w-4xl mx-auto"></div>
+
+      <!-- Prompt textarea -->
+      <div class="max-w-4xl mx-auto bg-ink-800 border border-ink-700 focus-within:border-accent-500/60 focus-within:ring-4 focus-within:ring-accent-500/10 rounded-2xl flex items-end gap-2 px-3 py-2 transition-all">
+        <textarea id="prompt" rows="1"
+          class="flex-1 bg-transparent border-none outline-none resize-none text-[14px] text-ink-100 placeholder:text-ink-500 leading-relaxed py-2 px-1 max-h-40"
+          placeholder="描述你想要的图片，支持粘贴图片..."></textarea>
+        <button id="send" class="shrink-0 mb-1 flex items-center justify-center w-9 h-9 rounded-xl bg-accent-500 hover:bg-accent-400 text-ink-900 shadow-lg shadow-accent-500/20 transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
+        </button>
+      </div>
+      <div class="max-w-4xl mx-auto mt-1.5 flex items-center justify-between text-[11px] text-ink-500">
+        <span>Shift + Enter 换行 · Ctrl+V 粘贴图片</span>
+        <span id="status"></span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+const CFG_KEY = 'nanobanana-cfg-v1';
+const CONV_KEY = 'nanobanana-conv-v1';
+
+const DEFAULT_CFG = {
+  baseurl: 'https://newapi.thefool.chat',
+  key: '',
+  protocol: 'auto',          // 'auto' | 'openai' | 'gemini'
+  model: 'gemini-3-pro-image-preview',
+  style: 'none',
+  ratio: '1:1',
+  quality: '2K',
+  n: 1,
+  // Chat (optional) — for prompt optimization and chat mode
+  chatKey: '',
+  chatModel: 'gpt-4o-mini',
+  chatBaseurl: '',           // empty → reuse `baseurl`
+  // UI
+  theme: 'dark',             // 'dark' | 'light'
+};
+
+const MODEL_OPTIONS = [
+  { id: 'gemini-3.1-flash-image-preview', label: 'Gemini 3.1 Flash Image', protocol: 'gemini' },
+  { id: 'gemini-3-pro-image-preview',     label: 'Gemini 3 Pro Image',     protocol: 'gemini' },
+  { id: 'gemini-2.5-flash-image-preview', label: 'Gemini 2.5 Flash Image', protocol: 'gemini' },
+  { id: 'gpt-image-2',                    label: 'GPT Image 2',            protocol: 'openai' },
+  { id: 'doubao-seedream-4-5',            label: 'Doubao Seedream 4.5',    protocol: 'openai' },
+];
+const STYLE_OPTIONS = [
+  { id: 'none',     label: '无风格' },
+  { id: 'photo',    label: '写实摄影' },
+  { id: 'anime',    label: '动漫插画' },
+  { id: 'cinematic',label: '电影质感' },
+  { id: 'pixel',    label: '像素风' },
+  { id: '3d',       label: '3D 渲染' },
+  { id: 'sketch',   label: '线稿草图' },
+];
+const RATIO_OPTIONS = [
+  { id: '1:1',  label: '1:1',  size: '1024x1024' },
+  { id: '16:9', label: '16:9', size: '1792x1024' },
+  { id: '9:16', label: '9:16', size: '1024x1792' },
+  { id: '4:3',  label: '4:3',  size: '1280x960'  },
+  { id: '3:4',  label: '3:4',  size: '960x1280'  },
+];
+const QUALITY_OPTIONS = [
+  { id: '1K', label: '1K' },
+  { id: '2K', label: '2K' },
+  { id: '4K', label: '4K' },
+];
+const STYLE_TEXT = {
+  photo: '写实摄影风格，自然光线，细节丰富',
+  anime: '日系动漫插画风格，干净线稿，鲜明色彩',
+  cinematic: '电影感构图，戏剧光影，浅景深',
+  pixel: '复古像素风格，16-bit 调色板',
+  '3d': '高质感 3D 渲染，柔和全局光照',
+  sketch: '黑白线稿草图，铅笔质感',
+};
+
+let cfg = { ...DEFAULT_CFG };
+let conversations = []; // [{id, title, messages: [{role, prompt?, refs?, image?, error?}], ts}]
+let currentId = null;
+let pendingRefs = []; // [{file, dataUrl}]
+
+// ============================================================
+//  UTIL
+// ============================================================
+function $(id) { return document.getElementById(id); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function loadState() {
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch {}
+  try { conversations = JSON.parse(localStorage.getItem(CONV_KEY) || '[]') || []; } catch { conversations = []; }
+  if (!Array.isArray(conversations)) conversations = [];
+}
+function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+function saveConvs() { localStorage.setItem(CONV_KEY, JSON.stringify(conversations)); }
+
+function toast(msg, type = '') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = 'toast ' + type; }, 2200);
+}
+
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(file);
+  });
+}
+function dataUrlMimeAndB64(dataUrl) {
+  const m = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
+  return m ? { mime: m[1], b64: m[2] } : null;
+}
+
+// ============================================================
+//  IMAGE EXTRACTION (OpenAI + Gemini + free text)
+// ============================================================
+function normalizeBase64ToDataUrl(raw, fallbackMime = 'image/png') {
+  let s = (raw || '').trim();
+  const prefixRe = /^data:[^;,]+;base64,/i;
+  let detectedMime = fallbackMime;
+  const m = /^data:([^;,]+);base64,/i.exec(s);
+  if (m) detectedMime = m[1];
+  while (prefixRe.test(s)) s = s.replace(prefixRe, '');
+  s = s.replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9+/=]+$/.test(s)) throw new Error('包含非法的 Base64 字符');
+  const head = s.slice(0, 32);
+  const padded = head.padEnd(Math.ceil(head.length / 4) * 4, '=');
+  let bin;
+  try { bin = atob(padded); } catch (e) { throw new Error('Base64 解码失败'); }
+  const b = [...bin].map(c => c.charCodeAt(0));
+  if (b[0]===0x89 && b[1]===0x50 && b[2]===0x4e && b[3]===0x47) detectedMime = 'image/png';
+  else if (b[0]===0xff && b[1]===0xd8 && b[2]===0xff) detectedMime = 'image/jpeg';
+  else if (b[0]===0x47 && b[1]===0x49 && b[2]===0x46) detectedMime = 'image/gif';
+  else if (b[0]===0x52 && b[1]===0x49 && b[2]===0x46 && b[8]===0x57 && b[9]===0x45 && b[10]===0x42 && b[11]===0x50) detectedMime = 'image/webp';
+  return 'data:' + detectedMime + ';base64,' + s;
+}
+
+function findImageInText(text) {
+  if (typeof text !== 'string') return null;
+  const dm = text.match(/(?:data:image\/[a-z]+;base64,)+([A-Za-z0-9+/=\s]+?)(?=["'\s<)]|$)/i);
+  if (dm) { try { return { dataUrl: normalizeBase64ToDataUrl(dm[0]) }; } catch {} }
+  const md = text.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/);
+  if (md) return { url: md[1] };
+  const bu = text.match(/https?:\/\/[^\s"'<>)]+\.(?:png|jpe?g|gif|webp)(?:\?[^\s"'<>)]*)?/i);
+  if (bu) return { url: bu[0] };
+  const bb = text.match(/[A-Za-z0-9+/=]{200,}/);
+  if (bb) { try { return { dataUrl: normalizeBase64ToDataUrl(bb[0]) }; } catch {} }
+  return null;
+}
+
+function extractImage(resp) {
+  if (!resp) return null;
+  // OpenAI images.generations
+  if (Array.isArray(resp.data)) {
+    for (const item of resp.data) {
+      if (item.url) return { url: item.url };
+      if (item.b64_json) {
+        try { return { dataUrl: normalizeBase64ToDataUrl(item.b64_json) }; } catch {}
+      }
+    }
+  }
+  // OpenAI chat.completions
+  if (Array.isArray(resp.choices)) {
+    for (const c of resp.choices) {
+      const msg = c.message || c.delta || {};
+      const content = msg.content;
+      if (typeof content === 'string') {
+        const hit = findImageInText(content);
+        if (hit) return hit;
+      } else if (Array.isArray(content)) {
+        for (const part of content) {
+          if (part.type === 'image_url' && part.image_url) {
+            const u = typeof part.image_url === 'string' ? part.image_url : part.image_url.url;
+            if (u) {
+              if (u.startsWith('data:')) {
+                try { return { dataUrl: normalizeBase64ToDataUrl(u) }; } catch {}
+              } else return { url: u };
+            }
+          }
+          if (typeof part.text === 'string') {
+            const hit = findImageInText(part.text);
+            if (hit) return hit;
+          }
+        }
+      }
+    }
+  }
+  // Gemini /v1beta
+  if (Array.isArray(resp.candidates)) {
+    for (const cand of resp.candidates) {
+      const parts = cand.content && cand.content.parts;
+      if (!parts) continue;
+      for (const p of parts) {
+        const inline = p.inlineData || p.inline_data;
+        if (inline && inline.data) {
+          const mime = inline.mimeType || inline.mime_type || 'image/png';
+          return { dataUrl: 'data:' + mime + ';base64,' + inline.data };
+        }
+        if (p.fileData && p.fileData.fileUri) return { url: p.fileData.fileUri };
+        if (typeof p.text === 'string') {
+          const hit = findImageInText(p.text);
+          if (hit) return hit;
+        }
+      }
+    }
+  }
+  // Last-resort full-text scan
+  return findImageInText(JSON.stringify(resp));
+}
+
+function extractText(resp) {
+  if (!resp) return '';
+  let out = '';
+  if (Array.isArray(resp.choices)) {
+    for (const c of resp.choices) {
+      const m = c.message || c.delta || {};
+      if (typeof m.content === 'string') out += m.content;
+    }
+  }
+  if (Array.isArray(resp.candidates)) {
+    for (const cand of resp.candidates) {
+      const parts = cand.content && cand.content.parts;
+      if (!parts) continue;
+      for (const p of parts) if (typeof p.text === 'string') out += p.text;
+    }
+  }
+  return out;
+}
+
+// ============================================================
+//  PROTOCOL RESOLUTION
+// ============================================================
+function resolveProtocol() {
+  if (cfg.protocol === 'openai') return 'openai';
+  if (cfg.protocol === 'gemini') return 'gemini';
+  // auto
+  if (/^gemini[-_]/i.test(cfg.model)) return 'gemini';
+  return 'openai';
+}
+function ratioToSize(ratioId) {
+  const r = RATIO_OPTIONS.find(x => x.id === ratioId);
+  return r ? r.size : '1024x1024';
+}
+function buildPrompt(userPrompt, opts) {
+  const includeSpec = opts && opts.includeSpec;
+  let p = userPrompt;
+  const styleHint = STYLE_TEXT[cfg.style];
+  if (styleHint) p += `\n\n[Style] ${styleHint}`;
+  if (includeSpec) {
+    // Embed output specs in the prompt as a robust fallback for backends
+    // (Gemini, chat-completions edit) that don't take size/quality fields.
+    p += `\n\n[Output specs] Aspect ratio: ${cfg.ratio}. Resolution target: ${cfg.quality}.`;
+  }
+  return p;
+}
+
+// gpt-image-1/2 takes "low|medium|high|auto"; dall-e-3 takes "standard|hd";
+// Doubao Seedream and others mostly accept the same. Map 1K/2K/4K -> these
+// shared values; backends that don't recognize the field will simply ignore.
+function mapQualityForOpenAI(q) {
+  if (q === '4K') return 'high';
+  if (q === '1K') return 'low';
+  return 'medium';   // 2K (default)
+}
+// Imagen / Gemini image config aspect ratios are passed verbatim (e.g. "16:9").
+function mapRatioForGemini(r) { return r || '1:1'; }
+
+// ============================================================
+//  REQUEST BUILDERS
+// ============================================================
+async function buildRequest(userPrompt, refs) {
+  const baseurl = cfg.baseurl.replace(/\/+$/, '');
+  const key = cfg.key;
+  const protocol = resolveProtocol();
+  const size = ratioToSize(cfg.ratio);
+  const finalPromptWithSpec = buildPrompt(userPrompt, { includeSpec: true });
+  const finalPromptPlain    = buildPrompt(userPrompt, { includeSpec: false });
+
+  if (protocol === 'gemini') {
+    // POST {baseurl}/v1beta/models/{model}:generateContent
+    const url = `${baseurl}/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
+    const parts = [];
+    for (const r of refs || []) {
+      const decoded = dataUrlMimeAndB64(r.dataUrl);
+      if (decoded) parts.push({ inlineData: { mimeType: decoded.mime, data: decoded.b64 } });
+    }
+    parts.push({ text: finalPromptWithSpec });
+    const body = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        responseModalities: ['IMAGE', 'TEXT'],
+        // Newer Gemini image / Imagen models honor this; older models ignore it
+        // — and the spec is also embedded in the prompt as a backup.
+        imageConfig: { aspectRatio: mapRatioForGemini(cfg.ratio) },
+      },
+    };
+    return {
+      url,
+      opts: {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key,
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify(body),
+      },
+    };
+  }
+
+  // OpenAI compatible
+  if (refs && refs.length > 0) {
+    // image edits via chat completions (best-supported route on most proxies).
+    // size/quality are not native here — embedded into the prompt instead.
+    const url = `${baseurl}/v1/chat/completions`;
+    const head = refs.length === 1
+      ? `Edit the attached image as described. Output the edited image.`
+      : `Attached are ${refs.length} reference images. Use them per the instruction and output a single image.`;
+    const content = [
+      { type: 'text', text: `${head}\n\nInstruction:\n${finalPromptWithSpec}` }
+    ];
+    for (const r of refs) content.push({ type: 'image_url', image_url: { url: r.dataUrl } });
+    return {
+      url,
+      opts: {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + key,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({ model: cfg.model, messages: [{ role: 'user', content }] }),
+      },
+    };
+  }
+
+  // Plain text-to-image: /v1/images/generations with native size + quality
+  const url = `${baseurl}/v1/images/generations`;
+  return {
+    url,
+    opts: {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + key,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        prompt: finalPromptPlain,
+        n: cfg.n || 1,
+        size,
+        quality: mapQualityForOpenAI(cfg.quality),
+      }),
+    },
+  };
+}
+
+// ============================================================
+//  CONVERSATIONS
+// ============================================================
+function newConversation(kind, title) {
+  const k = kind === 'chat' ? 'chat' : 'image';
+  const c = { id: uid(), kind: k, title: title || (k === 'chat' ? '新对话' : '新创作'), messages: [], ts: Date.now() };
+  conversations.unshift(c);
+  currentId = c.id;
+  saveConvs();
+  renderConvList();
+  renderChat();
+  return c;
+}
+// Get a conversation matching the requested kind. Reuses the current one if it
+// is empty or already the same kind; otherwise creates a fresh one. This is
+// what guarantees image and chat histories stay separated.
+function ensureConversation(kind) {
+  const k = kind === 'chat' ? 'chat' : 'image';
+  let c = conversations.find(x => x.id === currentId);
+  if (!c) c = conversations[0];
+  if (!c) return newConversation(k);
+  if (c.messages.length === 0) {
+    if (c.kind !== k) { c.kind = k; c.title = k === 'chat' ? '新对话' : '新创作'; }
+    return c;
+  }
+  if ((c.kind || 'image') === k) return c;
+  return newConversation(k);
+}
+function getCurrent() {
+  let c = conversations.find(x => x.id === currentId);
+  if (!c) c = conversations[0];
+  if (!c) c = newConversation('image');
+  currentId = c.id;
+  return c;
+}
+function deleteConversation(id) {
+  conversations = conversations.filter(c => c.id !== id);
+  if (currentId === id) currentId = conversations[0] ? conversations[0].id : null;
+  saveConvs();
+  renderConvList();
+  renderChat();
+}
+
+function renderConvList() {
+  const list = $('conv-list');
+  list.innerHTML = '';
+  $('conv-count').textContent = conversations.length;
+  conversations.forEach(c => {
+    const kind = c.kind || 'image';
+    const item = document.createElement('div');
+    item.className = 'conv group flex items-center gap-2' + (c.id === currentId ? ' active' : '');
+
+    const ico = document.createElement('span');
+    ico.className = 'shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-md text-[11px] '
+      + (kind === 'chat' ? 'bg-sky-500/15 text-sky-400' : 'bg-accent-500/15 text-accent-400');
+    ico.innerHTML = kind === 'chat'
+      ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.8L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
+      : '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>';
+    item.appendChild(ico);
+
+    const txt = document.createElement('div');
+    txt.className = 'flex-1 min-w-0';
+    const t1 = document.createElement('div');
+    t1.className = 'truncate text-[13px]';
+    t1.textContent = c.title || '未命名对话';
+    const t2 = document.createElement('div');
+    t2.className = 'text-[10px] text-ink-500 mt-0.5';
+    t2.textContent = new Date(c.ts).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    txt.appendChild(t1); txt.appendChild(t2);
+    item.appendChild(txt);
+
+    const del = document.createElement('button');
+    del.className = 'btn-icon opacity-60 hover:opacity-100';
+    del.style.width = '24px'; del.style.height = '24px';
+    del.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+    del.title = '删除';
+    del.addEventListener('click', (e) => { e.stopPropagation(); deleteConversation(c.id); });
+    item.appendChild(del);
+
+    item.addEventListener('click', () => {
+      currentId = c.id;
+      const want = (c.kind || 'image') === 'chat';
+      if (chatMode !== want) { chatMode = want; applyChatMode(); }
+      renderConvList(); renderChat();
+    });
+    list.appendChild(item);
+  });
+}
+
+// ============================================================
+//  CHAT RENDERING
+// ============================================================
+function renderChat() {
+  const chat = $('chat');
+  const c = conversations.find(x => x.id === currentId);
+  const isChat = chatMode || (c && (c.kind || 'image') === 'chat');
+  const headerLabel = isChat
+    ? (cfg.chatModel || 'Chat')
+    : (MODEL_OPTIONS.find(m => m.id === cfg.model)?.label || cfg.model);
+  $('header-title').textContent = headerLabel;
+  chat.innerHTML = '';
+  if (!c || c.messages.length === 0) {
+    const empty = document.createElement('div');
+    empty.id = 'empty-state';
+    empty.className = 'h-full w-full flex flex-col items-center justify-center text-center text-ink-500';
+    empty.innerHTML = isChat
+      ? `<div class="logo mb-4">💬</div>
+         <p class="text-sm text-ink-300 font-medium">直接和模型聊天</p>
+         <p class="text-[12px] text-ink-500 mt-1">使用你配置的 Chat 模型 · 不会调用图像生成</p>`
+      : `<div class="logo mb-4">🎨</div>
+         <p class="text-sm text-ink-300 font-medium">在下方输入 Prompt 开始创作</p>
+         <p class="text-[12px] text-ink-500 mt-1">支持 Gemini 3 Pro · GPT Image · Doubao Seedream · 图生图</p>`;
+    chat.appendChild(empty);
+    return;
+  }
+  c.messages.forEach(m => chat.appendChild(buildMessageNode(m)));
+  chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+}
+
+function buildMessageNode(m) {
+  const wrap = document.createElement('div');
+  wrap.className = 'flex flex-col gap-1.5 animate-fade-in ' + (m.role === 'user' ? 'items-end' : 'items-start');
+
+  const label = document.createElement('div');
+  label.className = 'text-[10px] uppercase tracking-wider px-1 ' + (m.role === 'user' ? 'text-ink-500' : 'text-accent-400');
+  label.textContent = m.role === 'user' ? 'You' : (m.modelLabel || 'AI');
+  wrap.appendChild(label);
+
+  const bubble = document.createElement('div');
+  bubble.className = m.role === 'user' ? 'bubble-user' : 'bubble-bot';
+
+  if (m.role === 'user') {
+    if (m.refs && m.refs.length) {
+      const strip = document.createElement('div');
+      strip.className = 'flex flex-wrap gap-1.5 mb-2';
+      m.refs.forEach(r => {
+        const im = document.createElement('img');
+        im.src = r.dataUrl;
+        im.className = 'w-14 h-14 object-cover rounded-md ring-1 ring-ink-700';
+        strip.appendChild(im);
+      });
+      bubble.appendChild(strip);
+    }
+    const t = document.createElement('div');
+    t.className = 'text-[14px] whitespace-pre-wrap break-words';
+    t.textContent = m.prompt;
+    bubble.appendChild(t);
+
+    if (m.kind !== 'chat') {
+      const meta = document.createElement('div');
+      meta.className = 'text-[10px] text-ink-500 mt-1.5';
+      meta.textContent = `${m.ratio || cfg.ratio}  ${m.quality || cfg.quality}`;
+      bubble.appendChild(meta);
+    }
+  } else {
+    if (m.loading) {
+      const txt = m.kind === 'chat' ? '正在思考...' : '正在生成图像...';
+      bubble.innerHTML = `
+        <div class="flex items-center gap-2 text-ink-300 text-sm">
+          <svg class="animate-spin w-4 h-4 text-accent-400" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span>${txt}</span>
+        </div>`;
+    } else if (m.error) {
+      const failTitle = m.kind === 'chat' ? '请求失败' : '生成失败';
+      bubble.innerHTML = `
+        <div class="flex items-center gap-2 text-rose-400 mb-1.5 text-[12px] font-semibold uppercase tracking-wide">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
+          ${failTitle}
+        </div>
+        <div class="text-[13px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2 whitespace-pre-wrap break-words font-mono leading-relaxed">${escapeHtml(m.error)}</div>`;
+      const retry = document.createElement('button');
+      retry.className = 'mt-2 text-[12px] text-ink-400 hover:text-accent-400 inline-flex items-center gap-1';
+      retry.innerHTML = `<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>重新生成`;
+      retry.addEventListener('click', () => regenerate(m.id));
+      bubble.appendChild(retry);
+    } else if (m.image) {
+      const im = document.createElement('img');
+      im.src = m.image.dataUrl || m.image.url;
+      im.className = 'rounded-lg max-w-full max-h-[480px] checker';
+      bubble.appendChild(im);
+      if (m.text) {
+        const tx = document.createElement('div');
+        tx.className = 'mt-2 text-[12px] text-ink-400 whitespace-pre-wrap break-words';
+        tx.textContent = m.text;
+        bubble.appendChild(tx);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'mt-2 flex items-center gap-2';
+      const dl = document.createElement('a');
+      dl.href = m.image.dataUrl || m.image.url;
+      dl.download = 'thefoolapi-' + Date.now() + '.png';
+      dl.target = '_blank';
+      dl.className = 'text-[11px] text-ink-300 hover:text-accent-400 inline-flex items-center gap-1';
+      dl.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>下载';
+      actions.appendChild(dl);
+      const open = document.createElement('a');
+      open.href = m.image.dataUrl || m.image.url;
+      open.target = '_blank';
+      open.className = 'text-[11px] text-ink-300 hover:text-accent-400 inline-flex items-center gap-1';
+      open.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>新标签打开';
+      actions.appendChild(open);
+      bubble.appendChild(actions);
+    } else if (m.text) {
+      const t = document.createElement('div');
+      t.className = 'text-[14px] whitespace-pre-wrap break-words leading-relaxed';
+      t.textContent = m.text;
+      bubble.appendChild(t);
+    } else {
+      bubble.textContent = m.kind === 'chat' ? '空响应' : '响应中未找到图片';
+    }
+  }
+
+  wrap.appendChild(bubble);
+  return wrap;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+// Translate raw fetch / HTTP errors into actionable, human-readable messages.
+// `e` is the Error caught; `url` is the URL we tried to hit (optional).
+function friendlyError(e, url) {
+  const raw = (e && e.message) || String(e || '未知错误');
+
+  // TypeError: Failed to fetch — no response was ever received.
+  // CORS / DNS / TLS / offline all surface this same way in browsers.
+  if ((e && e.name === 'TypeError' && /failed to fetch|network/i.test(raw))
+      || /^Failed to fetch$/i.test(raw)
+      || /NetworkError/i.test(raw)
+      || /Network request failed/i.test(raw)
+      || /Load failed/i.test(raw)) {
+    const lines = ['网络请求失败：浏览器拿不到响应'];
+    if (url) lines.push('目标：' + url);
+    lines.push('');
+    lines.push('排查方向：');
+    lines.push('· Base URL 是否填错（设置 → API URL）');
+    lines.push('· 接口是否允许跨域（CORS），自建网关需放开 Authorization / Content-Type');
+    lines.push('· HTTPS 证书是否有效、是否被防火墙 / 代理拦截');
+    lines.push('· 当前网络是否能访问该域名（在新标签页直接打开试试）');
+    return lines.join('\n');
+  }
+
+  if (/aborted|AbortError/i.test(raw)) return '请求已取消';
+
+  const httpMatch = raw.match(/HTTP\s+(\d+)/);
+  if (httpMatch) {
+    const code = httpMatch[1];
+    let hint = '';
+    if (code === '401' || code === '403') hint = '\n· Key 无效 / 已过期 / 无该模型权限';
+    else if (code === '404')              hint = '\n· Base URL 与模型名是否匹配后端支持的路由';
+    else if (code === '429')              hint = '\n· 触发限流或额度耗尽，稍后重试或检查余额';
+    else if (/^5\d\d$/.test(code))        hint = '\n· 上游服务异常，可稍后重试';
+    return raw + hint + (url ? '\n请求地址：' + url : '');
+  }
+
+  return raw + (url ? '\n请求地址：' + url : '');
+}
+
+// Short single-line variant for the bottom status bar.
+function shortenErr(msg) {
+  return String(msg || '').split('\n')[0].slice(0, 100);
+}
+
+// ============================================================
+//  GENERATE
+// ============================================================
+async function generate(userPrompt, refs) {
+  const conv = ensureConversation('image');
+  if (conv.messages.length === 0) {
+    conv.title = userPrompt.slice(0, 24) || '新创作';
+  }
+  const userMsg = {
+    id: uid(), role: 'user', prompt: userPrompt,
+    refs: refs.map(r => ({ dataUrl: r.dataUrl })),
+    ratio: cfg.ratio, quality: cfg.quality,
+  };
+  const botMsg = {
+    id: uid(), role: 'bot', loading: true,
+    modelLabel: (MODEL_OPTIONS.find(m => m.id === cfg.model)?.label || cfg.model) + ' | thefoolapi',
+  };
+  conv.messages.push(userMsg, botMsg);
+  saveConvs();
+  renderConvList();
+  renderChat();
+
+  await runRequest(botMsg, userPrompt, refs);
+}
+
+async function regenerate(botMsgId) {
+  const conv = getCurrent();
+  const idx = conv.messages.findIndex(m => m.id === botMsgId);
+  if (idx <= 0) return;
+  const userMsg = conv.messages[idx - 1];
+  const botMsg = conv.messages[idx];
+  botMsg.loading = true; botMsg.error = null; botMsg.image = null; botMsg.text = '';
+  saveConvs(); renderChat();
+
+  // Chat-kind retry must use the chat completions path — never image gen.
+  if (botMsg.kind === 'chat' || conv.kind === 'chat') {
+    if (!cfg.chatKey) {
+      botMsg.loading = false;
+      botMsg.error = '未配置 Chat API Key';
+      saveConvs(); renderChat();
+      return;
+    }
+    // Rebuild history up to (but not including) this bot message.
+    const prior = conv.messages.slice(0, idx)
+      .filter(m => m.kind === 'chat' && !m.loading && !m.error && (m.text || m.prompt))
+      .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text || m.prompt }))
+      .slice(-13);
+    const targetConvId = conv.id;
+    try {
+      await callChatCompletionsStream(prior, (_d, full) => {
+        botMsg.text = full;
+        if (currentId === targetConvId) {
+          // Cheap incremental update: re-render every ~handful of tokens.
+          renderChat();
+        }
+      });
+      botMsg.loading = false;
+    } catch (e) {
+      botMsg.loading = false;
+      botMsg.error = e.message || String(e);
+    }
+    saveConvs();
+    if (currentId === targetConvId) renderChat();
+    return;
+  }
+
+  // Image-kind retry — original behavior.
+  const refs = (userMsg.refs || []).map(r => ({ dataUrl: r.dataUrl }));
+  await runRequest(botMsg, userMsg.prompt, refs);
+}
+
+async function runRequest(botMsg, userPrompt, refs) {
+  setStatus('请求发送中...');
+  let url;
+  try {
+    const built = await buildRequest(userPrompt, refs);
+    url = built.url;
+    const r = await fetch(url, built.opts);
+    const text = await r.text();
+    let resp;
+    try { resp = JSON.parse(text); } catch { resp = text; }
+    if (!r.ok) {
+      const apiMsg = resp && (resp.error?.message || resp.error?.msg || resp.message);
+      throw new Error(`HTTP ${r.status} ${r.statusText}${apiMsg ? ' · ' + apiMsg : ''}`);
+    }
+    const hit = extractImage(resp);
+    const txt = extractText(resp);
+    botMsg.loading = false;
+    if (hit) {
+      botMsg.image = hit;
+      botMsg.text = txt && !hit.dataUrl ? txt : '';
+    } else if (txt) {
+      botMsg.text = txt;
+    } else {
+      botMsg.error = '响应中未找到图片，请检查模型是否支持图像输出。';
+    }
+    setStatus('生成完成', 'ok');
+  } catch (e) {
+    botMsg.loading = false;
+    botMsg.error = friendlyError(e, url);
+    setStatus('请求失败: ' + shortenErr(botMsg.error), 'err');
+  }
+  saveConvs();
+  renderChat();
+}
+
+function setStatus(msg, type = '') {
+  const s = $('status');
+  s.textContent = msg || '';
+  s.className = type === 'err' ? 'text-rose-400' : type === 'ok' ? 'text-emerald-400' : 'text-ink-500';
+  if (msg) clearTimeout(setStatus._t), setStatus._t = setTimeout(() => { s.textContent = ''; }, 3500);
+}
+
+// ============================================================
+//  LOGIN OVERLAY
+// ============================================================
+function showLogin(prefill = true) {
+  if (prefill) {
+    $('login-baseurl').value = cfg.baseurl || DEFAULT_CFG.baseurl;
+    $('login-key').value = cfg.key || '';
+    $('login-protocol').value = cfg.protocol || 'auto';
+    $('login-chat-key').value = cfg.chatKey || '';
+    $('login-chat-model').value = cfg.chatModel || DEFAULT_CFG.chatModel;
+    $('login-chat-baseurl').value = cfg.chatBaseurl || '';
+  }
+  $('login-overlay').classList.remove('hidden');
+}
+function hideLogin() { $('login-overlay').classList.add('hidden'); }
+
+$('login-save').addEventListener('click', () => {
+  const baseurl = $('login-baseurl').value.trim().replace(/\/+$/, '');
+  const key = $('login-key').value.trim();
+  const protocol = $('login-protocol').value;
+  if (!baseurl) return toast('请填写 API URL', 'err');
+  if (!key) return toast('请填写 API Key', 'err');
+  cfg.baseurl = baseurl;
+  cfg.key = key;
+  cfg.protocol = protocol;
+  const newChatKey = $('login-chat-key').value.trim();
+  const newChatBaseurl = $('login-chat-baseurl').value.trim().replace(/\/+$/, '');
+  // Invalidate cached /v1/models if the upstream changes
+  if (newChatKey !== cfg.chatKey || newChatBaseurl !== cfg.chatBaseurl) {
+    chatModelsCache = null;
+  }
+  cfg.chatKey = newChatKey;
+  cfg.chatModel = $('login-chat-model').value.trim() || DEFAULT_CFG.chatModel;
+  cfg.chatBaseurl = newChatBaseurl;
+  saveCfg();
+  refreshOptimizeButton();
+  rebuildModelMenu();
+  updateModelChipLabel();
+  hideLogin();
+  $('main-app').classList.remove('hidden');
+  toast('已保存，开始创作！', 'ok');
+});
+$('login-cancel').addEventListener('click', () => {
+  if (cfg.key) hideLogin();
+  else toast('请先填写 API Key', 'err');
+});
+$('open-settings').addEventListener('click', () => showLogin(true));
+$('open-settings-2').addEventListener('click', () => showLogin(true));
+
+// ============================================================
+//  MENUS (model / style / ratio / quality)
+// ============================================================
+function buildMenu(id, options, currentValue, getLabel, onPick) {
+  const menu = $(id);
+  menu.innerHTML = '';
+  options.forEach(o => {
+    const it = document.createElement('div');
+    it.className = 'menu-item' + (o.id === currentValue ? ' active' : '');
+    it.innerHTML = `<span>${getLabel(o)}</span>${o.id === currentValue ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}`;
+    it.addEventListener('click', () => { onPick(o); closeAllMenus(); });
+    menu.appendChild(it);
+  });
+}
+function refreshMenus() {
+  rebuildModelMenu();
+  buildMenu('menu-style', STYLE_OPTIONS, cfg.style,
+    o => o.label,
+    o => { cfg.style = o.id; saveCfg(); $('chip-style').textContent = o.label; });
+  buildMenu('menu-ratio', RATIO_OPTIONS, cfg.ratio,
+    o => `<div class="flex justify-between items-center w-full gap-3"><span>${o.label}</span><span class="text-[10px] text-ink-500 font-mono">${o.size}</span></div>`,
+    o => { cfg.ratio = o.id; saveCfg(); $('chip-ratio').textContent = o.label; });
+  buildMenu('menu-quality', QUALITY_OPTIONS, cfg.quality,
+    o => o.label,
+    o => { cfg.quality = o.id; saveCfg(); $('chip-quality').textContent = o.label; });
+}
+
+// --- Model menu (mode-aware) ---
+let chatModelsCache = null;
+let chatModelsLoading = false;
+
+function updateModelChipLabel() {
+  const el = $('chip-model');
+  if (!el) return;
+  if (chatMode) {
+    el.textContent = cfg.chatModel || '选择模型';
+  } else {
+    el.textContent = MODEL_OPTIONS.find(m => m.id === cfg.model)?.label || cfg.model;
+  }
+}
+
+async function loadChatModels() {
+  const baseurl = (cfg.chatBaseurl || cfg.baseurl).replace(/\/+$/, '');
+  const key = cfg.chatKey || cfg.key;
+  if (!baseurl) throw new Error('未配置 Base URL');
+  if (!key) throw new Error('未配置 API Key');
+  const url = baseurl + '/v1/models';
+  let r;
+  try {
+    r = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + key, 'Accept': 'application/json' },
+    });
+  } catch (e) {
+    throw new Error(friendlyError(e, url));
+  }
+  if (!r.ok) {
+    let apiMsg;
+    try { const j = await r.json(); apiMsg = j.error?.message || j.message; } catch {}
+    throw new Error(friendlyError(new Error(`HTTP ${r.status}${apiMsg ? ' · ' + apiMsg : ''}`), url));
+  }
+  const j = await r.json();
+  const raw = j.data || j.models || (Array.isArray(j) ? j : []);
+  const list = raw
+    .map(m => {
+      if (typeof m === 'string') return { id: m };
+      return { id: m.id || m.name || m.model };
+    })
+    .filter(m => m.id);
+  list.sort((a, b) => a.id.localeCompare(b.id));
+  chatModelsCache = list;
+  return list;
+}
+
+function rebuildModelMenu() {
+  const menu = $('menu-model');
+  if (!menu) return;
+  if (!chatMode) {
+    buildMenu('menu-model', MODEL_OPTIONS, cfg.model,
+      o => `<div class="flex flex-col"><span>${o.label}</span><span class="text-[10px] text-ink-500 font-mono">${o.id}</span></div>`,
+      o => { cfg.model = o.id; saveCfg(); updateModelChipLabel(); renderChat(); });
+    return;
+  }
+  // Chat mode: dynamic /v1/models list with refresh control
+  menu.innerHTML = '';
+
+  const refresh = document.createElement('div');
+  refresh.className = 'menu-item';
+  refresh.style.borderBottom = '1px solid var(--line)';
+  refresh.style.marginBottom = '2px';
+  const setRefreshLabel = (html) => { refresh.innerHTML = html; };
+  setRefreshLabel(chatModelsLoading
+    ? '<span style="opacity:.7">加载中...</span>'
+    : (chatModelsCache ? '<span style="opacity:.7">↻ 重新获取</span>' : '<span style="opacity:.7">↻ 拉取 /v1/models</span>'));
+  refresh.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (chatModelsLoading) return;
+    setRefreshLabel('<span style="opacity:.7">加载中...</span>');
+    chatModelsLoading = true;
+    try {
+      await loadChatModels();
+    } catch (err) {
+      chatModelsLoading = false;
+      setRefreshLabel(`<span style="color:#f87171">加载失败：${escapeHtml(err.message)}</span>`);
+      return;
+    }
+    chatModelsLoading = false;
+    rebuildModelMenu();
+    $('menu-model').classList.add('open');
+  });
+  menu.appendChild(refresh);
+
+  if (chatModelsCache && chatModelsCache.length) {
+    chatModelsCache.forEach(o => {
+      const isActive = o.id === cfg.chatModel;
+      const it = document.createElement('div');
+      it.className = 'menu-item' + (isActive ? ' active' : '');
+      it.innerHTML = `<span class="font-mono text-[12px]">${escapeHtml(o.id)}</span>${isActive ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}`;
+      it.addEventListener('click', () => {
+        cfg.chatModel = o.id;
+        saveCfg();
+        updateModelChipLabel();
+        rebuildModelMenu();
+        renderChat();
+        closeAllMenus();
+      });
+      menu.appendChild(it);
+    });
+  } else {
+    const hint = document.createElement('div');
+    hint.className = 'menu-item';
+    hint.style.color = 'var(--t-4)';
+    hint.style.fontSize = '11px';
+    hint.style.pointerEvents = 'none';
+    hint.textContent = '点击上方按钮加载模型列表';
+    menu.appendChild(hint);
+  }
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.menu').forEach(m => m.classList.remove('open'));
+}
+document.querySelectorAll('[data-menu]').forEach(btn => {
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const id = 'menu-' + btn.dataset.menu;
+    const isOpen = $(id).classList.contains('open');
+    closeAllMenus();
+    if (isOpen) return;
+    $(id).classList.add('open');
+    // Lazy load chat models the first time the model menu opens in chat mode
+    if (btn.dataset.menu === 'model' && chatMode && !chatModelsCache && !chatModelsLoading) {
+      chatModelsLoading = true;
+      rebuildModelMenu();
+      $(id).classList.add('open'); // rebuild may have closed; reopen
+      try {
+        await loadChatModels();
+      } catch (err) {
+        chatModelsLoading = false;
+        rebuildModelMenu();
+        $(id).classList.add('open');
+        const refreshRow = $(id).firstElementChild;
+        if (refreshRow) refreshRow.innerHTML = `<span style="color:#f87171">加载失败：${escapeHtml(err.message)}</span>`;
+        return;
+      }
+      chatModelsLoading = false;
+      rebuildModelMenu();
+      $(id).classList.add('open');
+    }
+  });
+});
+document.addEventListener('click', closeAllMenus);
+
+// ============================================================
+//  REFERENCE IMAGES (image-to-image)
+// ============================================================
+$('upload-btn').addEventListener('click', () => $('file-input').click());
+$('file-input').addEventListener('change', async (e) => {
+  for (const f of e.target.files || []) {
+    if (!f.type.startsWith('image/')) continue;
+    const dataUrl = await fileToDataUrl(f);
+    pendingRefs.push({ file: f, dataUrl });
+  }
+  e.target.value = '';
+  renderRefStrip();
+});
+document.addEventListener('paste', async (e) => {
+  if ($('login-overlay').classList.contains('hidden') === false) return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  let any = false;
+  for (const item of items) {
+    if (item.type && item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (f) {
+        const dataUrl = await fileToDataUrl(f);
+        pendingRefs.push({ file: f, dataUrl });
+        any = true;
+      }
+    }
+  }
+  if (any) { renderRefStrip(); e.preventDefault(); }
+});
+function renderRefStrip() {
+  const strip = $('ref-strip');
+  strip.innerHTML = '';
+  if (pendingRefs.length === 0) {
+    strip.classList.add('hidden');
+    $('ref-count').classList.add('hidden');
+    return;
+  }
+  strip.classList.remove('hidden');
+  $('ref-count').classList.remove('hidden');
+  $('ref-count').textContent = `参考图 ${pendingRefs.length} 张`;
+  pendingRefs.forEach((r, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'relative group';
+    const im = document.createElement('img');
+    im.src = r.dataUrl;
+    im.className = 'w-14 h-14 object-cover rounded-lg ring-1 ring-ink-700';
+    tile.appendChild(im);
+    const x = document.createElement('button');
+    x.className = 'absolute -top-1 -right-1 w-5 h-5 rounded-full bg-ink-800 border border-ink-600 flex items-center justify-center text-ink-300 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40';
+    x.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+    x.addEventListener('click', () => { pendingRefs.splice(i, 1); renderRefStrip(); });
+    tile.appendChild(x);
+    strip.appendChild(tile);
+  });
+}
+
+// ============================================================
+//  PROMPT INPUT
+// ============================================================
+const promptEl = $('prompt');
+promptEl.addEventListener('input', () => {
+  promptEl.style.height = 'auto';
+  promptEl.style.height = Math.min(promptEl.scrollHeight, 160) + 'px';
+});
+promptEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    $('send').click();
+  }
+});
+
+$('send').addEventListener('click', async () => {
+  const text = promptEl.value.trim();
+  if (!text) return toast('请输入 Prompt', 'err');
+  if (chatMode) {
+    if (!cfg.chatKey) { toast('请先在设置里配置 Chat API Key', 'err'); return showLogin(); }
+    promptEl.value = ''; promptEl.style.height = 'auto';
+    await chatTurn(text);
+    return;
+  }
+  if (!cfg.key) return showLogin();
+  promptEl.value = ''; promptEl.style.height = 'auto';
+  const refs = pendingRefs.slice();
+  pendingRefs = [];
+  renderRefStrip();
+  await generate(text, refs);
+});
+
+// Chat mode: send message to chat completions with streaming, update the bot
+// bubble live. Pure chat — no image generation involved.
+async function chatTurn(text) {
+  const conv = ensureConversation('chat');
+  if (conv.messages.length === 0) {
+    conv.title = text.slice(0, 24) || '新对话';
+  }
+  const userMsg = { id: uid(), role: 'user', prompt: text, kind: 'chat' };
+  const botMsg = { id: uid(), role: 'bot', loading: true, kind: 'chat', text: '',
+    modelLabel: (cfg.chatModel || 'chat') + ' | thefoolapi' };
+  conv.messages.push(userMsg, botMsg);
+  saveConvs(); renderConvList(); renderChat();
+
+  // Build context from prior chat turns in this conversation only.
+  const history = conv.messages
+    .filter(m => m.kind === 'chat' && !m.loading && !m.error && (m.text || m.prompt))
+    .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text || m.prompt }))
+    .slice(-13);
+
+  // Capture refs so updates target the right DOM even if the user clicks away.
+  const targetConvId = conv.id;
+  const chatEl = $('chat');
+  const wraps = chatEl.children;
+  const botWrap = wraps[wraps.length - 1];
+  const bubble = botWrap && botWrap.querySelector('.bubble-bot');
+
+  const streamEl = document.createElement('div');
+  streamEl.className = 'text-[14px] whitespace-pre-wrap break-words leading-relaxed';
+  let firstChunk = true;
+  let scrollPending = false;
+
+  const onDelta = (_delta, full) => {
+    botMsg.text = full;
+    if (currentId !== targetConvId) return;     // user switched conv
+    if (!bubble || !bubble.isConnected) return;  // bubble removed (e.g. re-render)
+    if (firstChunk) {
+      bubble.innerHTML = '';
+      bubble.appendChild(streamEl);
+      firstChunk = false;
+    }
+    streamEl.textContent = full;
+    if (!scrollPending) {
+      scrollPending = true;
+      requestAnimationFrame(() => {
+        scrollPending = false;
+        chatEl.scrollTop = chatEl.scrollHeight;
+      });
+    }
+  };
+
+  try {
+    await callChatCompletionsStream(history, onDelta);
+    botMsg.loading = false;
+  } catch (e) {
+    botMsg.loading = false;
+    botMsg.error = e.message || String(e);
+  }
+  saveConvs();
+  // Re-render once at the end so error states / final formatting / action
+  // buttons (download etc, n/a here but consistent) all show correctly.
+  if (currentId === targetConvId) renderChat();
+}
+
+// ============================================================
+//  HEADER ACTIONS
+// ============================================================
+$('new-conv').addEventListener('click', () => newConversation(chatMode ? 'chat' : 'image'));
+$('clear-current').addEventListener('click', () => {
+  const c = conversations.find(x => x.id === currentId);
+  if (!c) return;
+  if (!confirm('确认清空当前对话？')) return;
+  c.messages = [];
+  saveConvs();
+  renderChat();
+});
+$('clear-all-convs').addEventListener('click', () => {
+  if (!conversations.length) return;
+  if (!confirm('确认删除全部对话历史？')) return;
+  conversations = [];
+  currentId = null;
+  saveConvs();
+  renderConvList();
+  renderChat();
+});
+$('open-history').addEventListener('click', () => {
+  toast(`共 ${conversations.length} 个对话，左侧栏可切换`, 'ok');
+});
+// ============================================================
+//  THEME
+// ============================================================
+function applyTheme(t) {
+  const theme = t === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  // swap icon
+  const btn = $('theme-toggle');
+  if (btn) {
+    btn.innerHTML = theme === 'dark'
+      ? '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
+      : '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
+    btn.title = theme === 'dark' ? '切换到日间' : '切换到夜间';
+  }
+}
+$('theme-toggle').addEventListener('click', () => {
+  cfg.theme = (cfg.theme === 'light') ? 'dark' : 'light';
+  saveCfg();
+  applyTheme(cfg.theme);
+});
+
+// ============================================================
+//  CHAT MODE (optional — needs chatKey)
+// ============================================================
+let chatMode = false;   // not persisted; starts off each session
+
+function applyChatMode() {
+  $('mode-label').textContent = chatMode ? '对话' : '创建图';
+  // Image-only chips & uploader hidden in chat mode (the model chip stays —
+  // it just switches to the dynamic /v1/models picker)
+  const hide = chatMode;
+  ['chip-style-wrap', 'chip-ratio-wrap', 'chip-quality-wrap', 'upload-btn']
+    .forEach(id => { const el = $(id); if (el) el.classList.toggle('hidden', hide); });
+  rebuildModelMenu();
+  updateModelChipLabel();
+  $('prompt').placeholder = chatMode
+    ? '直接和模型聊天，回车发送...'
+    : '描述你想要的图片，支持粘贴图片...';
+}
+
+$('mode-toggle').addEventListener('click', () => {
+  if (!chatMode && !cfg.chatKey) {
+    toast('请先在设置里配置 Chat API Key', 'err');
+    return showLogin();
+  }
+  chatMode = !chatMode;
+  applyChatMode();
+  // Switch to (or create) a conversation of the matching kind so the two
+  // histories never mix.
+  const wantKind = chatMode ? 'chat' : 'image';
+  const cur = conversations.find(x => x.id === currentId);
+  if (!cur || (cur.kind || 'image') !== wantKind) {
+    const sameKind = conversations.find(x => (x.kind || 'image') === wantKind);
+    if (sameKind) currentId = sameKind.id;
+    else newConversation(wantKind);
+  }
+  renderConvList();
+  renderChat();
+});
+
+// ============================================================
+//  CHAT REQUEST (used by optimize + chat mode)
+// ============================================================
+async function callChatCompletions(messages, signal) {
+  if (!cfg.chatKey) throw new Error('未配置 Chat API Key');
+  const baseurl = (cfg.chatBaseurl || cfg.baseurl).replace(/\/+$/, '');
+  const url = `${baseurl}/v1/chat/completions`;
+  let r;
+  try {
+    r = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + cfg.chatKey,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify({ model: cfg.chatModel || 'gpt-4o-mini', messages }),
+      signal,
+    });
+  } catch (e) {
+    throw new Error(friendlyError(e, url));
+  }
+  const text = await r.text();
+  let resp;
+  try { resp = JSON.parse(text); } catch { resp = text; }
+  if (!r.ok) {
+    const apiMsg = resp && (resp.error?.message || resp.error?.msg || resp.message);
+    throw new Error(friendlyError(new Error(`HTTP ${r.status} ${r.statusText}${apiMsg ? ' · ' + apiMsg : ''}`), url));
+  }
+  const out = extractText(resp);
+  return out || (typeof resp === 'string' ? resp : '');
+}
+
+// Streaming variant: parses SSE `data: {...}` chunks. Falls back to non-stream
+// JSON if the proxy responds with application/json.
+async function callChatCompletionsStream(messages, onDelta, signal) {
+  if (!cfg.chatKey) throw new Error('未配置 Chat API Key');
+  const baseurl = (cfg.chatBaseurl || cfg.baseurl).replace(/\/+$/, '');
+  const url = `${baseurl}/v1/chat/completions`;
+  let r;
+  try {
+    r = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + cfg.chatKey,
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+      },
+      body: JSON.stringify({
+        model: cfg.chatModel || 'gpt-4o-mini',
+        messages,
+        stream: true,
+      }),
+      signal,
+    });
+  } catch (e) {
+    throw new Error(friendlyError(e, url));
+  }
+  if (!r.ok) {
+    const text = await r.text();
+    let apiMsg;
+    try { const j = JSON.parse(text); apiMsg = j.error?.message || j.message; } catch {}
+    throw new Error(friendlyError(new Error(`HTTP ${r.status} ${r.statusText}${apiMsg ? ' · ' + apiMsg : ''}`), url));
+  }
+  const ct = (r.headers.get('content-type') || '').toLowerCase();
+  // Some proxies ignore `stream:true` and reply with one JSON. Handle that.
+  if (!ct.includes('event-stream') && !ct.includes('stream')) {
+    const text = await r.text();
+    let resp;
+    try { resp = JSON.parse(text); } catch { resp = text; }
+    const out = extractText(resp) || (typeof resp === 'string' ? resp : '');
+    if (out) onDelta(out, out);
+    return out;
+  }
+  if (!r.body || !r.body.getReader) {
+    const text = await r.text();
+    let resp;
+    try { resp = JSON.parse(text); } catch { resp = text; }
+    const out = extractText(resp) || (typeof resp === 'string' ? resp : '');
+    if (out) onDelta(out, out);
+    return out;
+  }
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buf = '';
+  let full = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.search(/\r?\n\r?\n/)) !== -1) {
+      const ev = buf.slice(0, idx);
+      buf = buf.slice(idx).replace(/^\r?\n\r?\n/, '');
+      for (const line of ev.split(/\r?\n/)) {
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === '[DONE]') continue;
+        try {
+          const j = JSON.parse(data);
+          const delta = j.choices?.[0]?.delta?.content
+                      ?? j.choices?.[0]?.message?.content
+                      ?? '';
+          if (delta) {
+            full += delta;
+            onDelta(delta, full);
+          }
+        } catch { /* ignore parse errors on partial chunks */ }
+      }
+    }
+  }
+  return full;
+}
+
+// ============================================================
+//  PROMPT OPTIMIZE
+// ============================================================
+function refreshOptimizeButton() {
+  const btn = $('optimize-btn');
+  if (!btn) return;
+  if (cfg.chatKey) {
+    btn.classList.remove('opacity-50');
+    btn.title = '用 Chat 模型优化提示词';
+  } else {
+    btn.classList.add('opacity-50');
+    btn.title = '需要在设置里配置 Chat API Key';
+  }
+}
+
+const OPTIMIZE_SYSTEM = '你是一个高水平的图像生成提示词工程师。' +
+  '将用户输入的图像描述改写成更具体、更具画面感的英文 prompt：补充主体细节、构图、光线、镜头、风格、氛围、画质词。' +
+  '保留用户的核心意图，不要新增矛盾或不存在的元素。直接输出最终 prompt 本身，不要任何解释、不要前缀、不要引号、不要 markdown。';
+
+$('optimize-btn').addEventListener('click', async () => {
+  const promptEl = $('prompt');
+  const txt = promptEl.value.trim();
+  if (!txt) return toast('请先输入要优化的 Prompt', 'err');
+  if (!cfg.chatKey) {
+    toast('请先在设置里配置 Chat API Key', 'err');
+    return showLogin();
+  }
+  const btn = $('optimize-btn');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<svg class="animate-spin" viewBox="0 0 24 24" fill="none" style="width:12px;height:12px"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> 优化中...';
+  btn.style.pointerEvents = 'none';
+  try {
+    const out = await callChatCompletions([
+      { role: 'system', content: OPTIMIZE_SYSTEM },
+      { role: 'user', content: txt },
+    ]);
+    if (!out) throw new Error('空响应');
+    promptEl.value = out.trim();
+    promptEl.dispatchEvent(new Event('input'));
+    toast('已优化', 'ok');
+  } catch (e) {
+    toast('优化失败：' + shortenErr(e.message), 'err');
+  } finally {
+    btn.innerHTML = original;
+    btn.style.pointerEvents = '';
+  }
+});
+
+// ============================================================
+//  MOBILE SIDEBAR DRAWER
+// ============================================================
+const sidebarEl = $('sidebar');
+const backdropEl = $('sidebar-backdrop');
+function openSidebar() {
+  sidebarEl.classList.add('open');
+  backdropEl.classList.add('open');
+}
+function closeSidebar() {
+  sidebarEl.classList.remove('open');
+  backdropEl.classList.remove('open');
+}
+$('toggle-sidebar')?.addEventListener('click', () => {
+  if (sidebarEl.classList.contains('open')) closeSidebar(); else openSidebar();
+});
+backdropEl.addEventListener('click', closeSidebar);
+// Close drawer after picking a conversation on mobile
+sidebarEl.addEventListener('click', (e) => {
+  const target = e.target.closest('.conv');
+  if (!target) return;
+  if (window.matchMedia('(max-width: 767px)').matches) closeSidebar();
+});
+
+// ============================================================
+//  BOOT
+// ============================================================
+function boot() {
+  loadState();
+  applyTheme(cfg.theme);
+  refreshMenus();
+  $('chip-model').textContent = MODEL_OPTIONS.find(m => m.id === cfg.model)?.label || cfg.model;
+  $('chip-style').textContent = STYLE_OPTIONS.find(m => m.id === cfg.style)?.label || '无风格';
+  $('chip-ratio').textContent = cfg.ratio;
+  $('chip-quality').textContent = cfg.quality;
+  refreshOptimizeButton();
+
+  if (!cfg.key) {
+    showLogin();
+  } else {
+    hideLogin();
+    $('main-app').classList.remove('hidden');
+  }
+  if (!conversations.length) currentId = null;
+  else currentId = conversations[0].id;
+  // Sync chatMode to whatever the active conversation is so chips/placeholder
+  // match what the user sees.
+  const active = conversations.find(c => c.id === currentId);
+  chatMode = !!(active && (active.kind || 'image') === 'chat');
+  applyChatMode();
+  renderConvList();
+  renderChat();
+}
+boot();
+</script>
+</body>
+</html>
